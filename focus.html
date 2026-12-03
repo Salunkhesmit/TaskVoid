@@ -129,12 +129,5 @@
   <script src="storage.js"></script>
   <script src="app.js"></script>
   <script src="focus.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const s = TV_STORE.sessions();
-      document.querySelector('[data-focus-count]').textContent = s.length;
-      document.querySelector('[data-focus-total]').textContent = s.reduce((n, x) => n + x.minutes, 0) + ' min';
-    });
-  </script>
 </body>
 </html>
