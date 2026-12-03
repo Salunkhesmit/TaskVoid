@@ -124,15 +124,16 @@
       document.querySelector('[data-dash-percent]').textContent = p + '%';
       document.querySelector('[data-dash-progress]').style.width = p + '%';
       document.querySelector('[data-dash-minutes]').textContent = sessions.reduce((s, x) => s + x.minutes, 0) + ' min';
-      const today = new Date().toISOString().slice(0, 10);
-      const items = tasks.filter(t => t.due === today || !t.due).slice(0, 4);
+      const today = TV_DATE.today();
+      const items = tasks.filter(t => t.due === today || !t.due || (t.due < today && !t.completed))
+        .sort((a, b) => a.completed - b.completed || (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 4);
       const box = document.querySelector('[data-dash-tasks]');
       box.innerHTML = items.length
         ? items.map(t => `<div class="task-row">
             <input class="task-check" type="checkbox" ${t.completed ? 'checked' : ''} disabled>
             <div class="task-main">
-              <div class="task-title ${t.completed ? 'done' : ''}">${String(t.title).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
-              <div class="task-meta">${t.category || 'General'}</div>
+              <div class="task-title ${t.completed ? 'done' : ''}">${escapeHTML(t.title)}</div>
+              <div class="task-meta">${escapeHTML(t.category || 'General')}${t.due && t.due < today && !t.completed ? ' · <span style="color:var(--danger)">Overdue</span>' : ''}</div>
             </div>
             <span class="priority priority-${t.priority}">${t.priority}</span>
           </div>`).join('')
