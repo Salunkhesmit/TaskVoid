@@ -67,11 +67,27 @@
           </button>
         </div>
 
-        <div class="mb-3">
-          <input class="form-control" id="taskSearch" placeholder="Search tasks or categories...">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-md-8">
+            <input class="form-control" id="taskSearch" placeholder="Search tasks or categories..." aria-label="Search tasks">
+          </div>
+          <div class="col-12 col-md-4">
+            <select class="form-select" id="taskSort" aria-label="Sort tasks">
+              <option value="newest">Sort: Newest</option>
+              <option value="due">Sort: Due date</option>
+              <option value="priority">Sort: Priority</option>
+            </select>
+          </div>
         </div>
 
         <div data-task-list></div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center mt-4 pt-3" style="border-top:1px solid var(--border)">
+          <span class="tiny me-auto">Backup your data (stored only in this browser)</span>
+          <button class="btn btn-outline-secondary btn-sm" data-export><i class="fa-solid fa-download me-1"></i>Export</button>
+          <button class="btn btn-outline-secondary btn-sm" data-import><i class="fa-solid fa-upload me-1"></i>Import</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
       </section>
 
       <div class="modal fade" id="taskModal" tabindex="-1">
