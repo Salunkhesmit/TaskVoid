@@ -46,11 +46,39 @@ function taskStats(){
   return {total:tasks.length,done,pending:tasks.length-done,percent:tasks.length?Math.round(done/tasks.length*100):0};
 }
 function todayTasks(){
-  const today = new Date().toISOString().slice(0,10);
+  const today = TV_DATE.today();
   return TV_STORE.tasks().filter(t=>t.due===today);
 }
 
-/* Subtle 3D Background */
+/* Small toast helper: TV_UI.toast("Deleted", {label:"Undo", onClick(){...}}) */
+const TV_UI = {
+  toast(message, action, ms = 5000) {
+    let box = document.querySelector(".tv-toasts");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "tv-toasts";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    const el = document.createElement("div");
+    el.className = "tv-toast";
+    const text = document.createElement("span");
+    text.textContent = message;
+    el.appendChild(text);
+    const close = () => { el.remove(); };
+    if (action) {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = action.label;
+      b.addEventListener("click", () => { action.onClick(); close(); });
+      el.appendChild(b);
+    }
+    box.appendChild(el);
+    setTimeout(close, ms);
+  }
+};
+
+/* TASKVOID subtle 3D background */
 (function () {
   if (window.__tvBg) return;
   window.__tvBg = true;
