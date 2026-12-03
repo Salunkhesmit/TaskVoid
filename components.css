@@ -71,3 +71,11 @@
 .chart-wrap { position: relative; width: 100%; padding: 4px 0; }
 
 .divider { height: 1px; background: var(--border); margin: 16px 0; }
+/* ---- Toasts (v1.1) ---- */
+.tv-toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.tv-toast{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--surface-2);color:var(--text);border:1px solid var(--border-hover);border-radius:var(--radius-lg);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tv-toast button{background:none;border:0;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:0}
+.tv-toast button:hover{text-decoration:underline}
+.task-meta .overdue{color:var(--danger);font-weight:600}
+.task-meta .due-today{color:var(--warning);font-weight:600}
+.task-row.is-overdue{border-left:2px solid var(--danger)}
