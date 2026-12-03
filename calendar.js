@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const render=()=>{
   monthLabel.textContent=shown.toLocaleDateString(undefined,{month:"long",year:"numeric"});
   const year=shown.getFullYear(),month=shown.getMonth(),first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
-  const today=new Date().toISOString().slice(0,10);const tasks=TV_STORE.tasks();
+  const today=TV_DATE.today();const tasks=TV_STORE.tasks();
   grid.innerHTML="";
   ["SUN","MON","TUE","WED","THU","FRI","SAT"].forEach(d=>grid.insertAdjacentHTML("beforeend",`<div class="calendar-head">${d}</div>`));
   for(let i=0;i<first;i++)grid.insertAdjacentHTML("beforeend",`<div class="calendar-day"></div>`);
