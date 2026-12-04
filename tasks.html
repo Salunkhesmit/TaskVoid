@@ -62,14 +62,14 @@
             <button class="filter-chip" data-filter="pending">Pending</button>
             <button class="filter-chip" data-filter="completed">Completed</button>
           </div>
-          <button class="btn btn-primary" data-open-task-modal>
+          <button class="btn btn-primary" data-open-task-modal title="Shortcut: N">
             <i class="fa-solid fa-plus"></i> New task
           </button>
         </div>
 
         <div class="row g-2 mb-3">
           <div class="col-12 col-md-8">
-            <input class="form-control" id="taskSearch" placeholder="Search tasks or categories..." aria-label="Search tasks">
+            <input class="form-control" id="taskSearch" placeholder="Search tasks or categories...  ( / )" aria-label="Search tasks">
           </div>
           <div class="col-12 col-md-4">
             <select class="form-select" id="taskSort" aria-label="Sort tasks">
@@ -121,9 +121,22 @@
                       <option value="low">Low</option>
                     </select>
                   </div>
-                  <div class="col-12">
+                  <div class="col-6">
                     <label class="form-label">Due date</label>
                     <input class="form-control" id="taskDue" type="date">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Repeat</label>
+                    <select class="form-select" id="taskRecur">
+                      <option value="none">Never</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Subtasks <span class="tiny">(one per line)</span></label>
+                    <textarea class="form-control" id="taskSubtasks" rows="3" maxlength="1500" placeholder="Read chapter 3&#10;Make notes"></textarea>
                   </div>
                 </div>
               </div>
