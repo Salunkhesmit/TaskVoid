@@ -5,6 +5,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const modeButtons = document.querySelectorAll("[data-mode]");
   const custom = document.querySelector("#customMinutes");
   const baseTitle = document.title;
+  const taskSel = document.querySelector("#focusTask");
+  function fillTasks() {
+    if (!taskSel) return;
+    const pending = TV_STORE.tasks().filter(t => !t.completed);
+    const last = TV_STORE.get("focusTaskId", "");
+    taskSel.innerHTML = '<option value="">No specific task</option>' +
+      pending.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`).join("");
+    taskSel.value = pending.some(t => t.id === last) ? last : "";
+  }
+  taskSel?.addEventListener("change", () => TV_STORE.set("focusTaskId", taskSel.value));
+  fillTasks();
   const savedFocus = Number(TV_STORE.get("focusMinutes", 25));
   const durations = { focus: savedFocus >= 1 && savedFocus <= 180 ? savedFocus : 25, short: 5, long: 15 };
   if (custom) custom.value = durations.focus;
@@ -45,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const finishedMode = mode;
     if (finishedMode === "focus") {
       const sessions = TV_STORE.sessions();
-      sessions.unshift({ id: crypto.randomUUID(), date: new Date().toISOString(), minutes: durations.focus });
+      sessions.unshift({ id: crypto.randomUUID(), date: new Date().toISOString(), minutes: durations.focus, taskId: taskSel?.value || null });
       TV_STORE.saveSessions(sessions);
       updateTotals();
       notify("Focus session complete. Take a break!");
