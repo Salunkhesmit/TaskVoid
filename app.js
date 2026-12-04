@@ -78,6 +78,23 @@ const TV_UI = {
   }
 };
 
+/* Keyboard shortcuts:  N = new task (from any page),  / = search tasks */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = document.activeElement;
+  if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+  if (document.querySelector(".modal.show")) return;
+  if (e.key === "n" || e.key === "N") {
+    const open = document.querySelector("[data-open-task-modal]");
+    e.preventDefault();
+    if (open) open.click();
+    else location.href = "tasks.html#new";
+  } else if (e.key === "/") {
+    const s = document.querySelector("#taskSearch");
+    if (s) { e.preventDefault(); s.focus(); }
+  }
+});
+
 /* TASKVOID subtle 3D background */
 (function () {
   if (window.__tvBg) return;
