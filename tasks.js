@@ -9,8 +9,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const category = document.querySelector("#taskCategory");
   const priority = document.querySelector("#taskPriority");
   const due = document.querySelector("#taskDue");
+  const recur = document.querySelector("#taskRecur");
+  const subsEl = document.querySelector("#taskSubtasks");
   const search = document.querySelector("#taskSearch");
   const sortSel = document.querySelector("#taskSort");
+  // One subtask per line; keeps "done" state for lines whose text didn't change.
+  const parseSubtasks = (text, prev) => text.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 30).map(l => {
+    const old = prev.find(x => x.text === l);
+    return { id: old?.id || crypto.randomUUID(), text: l.slice(0, 120), done: old?.done || false };
+  });
   const PRI = { high: 0, medium: 1, low: 2 };
 
   if (sortSel) sortSel.value = TV_STORE.get("taskSort", "newest");
@@ -24,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const render = () => {
     const tasks = TV_STORE.tasks();
     const today = TV_DATE.today();
+    const focusMap = TV_STATS.focusByTask();
     const query = (search?.value || "").toLowerCase().trim();
     const visible = tasks
       .filter(t => (filter === "all" || (filter === "pending" && !t.completed) || (filter === "completed" && t.completed)) &&
@@ -41,11 +49,21 @@ document.addEventListener("DOMContentLoaded", () => {
           : dueToday ? `· <span class="due-today">Due today</span>`
           : `· Due ${escapeHTML(t.due)}`;
         const pri = TV_PRIORITIES.includes(t.priority) ? t.priority : "medium";
+        const subs = t.subtasks || [];
+        const subDone = subs.filter(x => x.done).length;
+        const focusMin = focusMap[t.id] || 0;
+        const chips = [
+          subs.length ? `<span class="chip" title="Subtasks done">☑ ${subDone}/${subs.length}</span>` : "",
+          t.recur && t.recur !== "none" ? `<span class="chip" title="Repeats ${escapeHTML(t.recur)}"><i class="fa-solid fa-repeat"></i> ${escapeHTML(t.recur)}</span>` : "",
+          focusMin ? `<span class="chip" title="Focus time on this task"><i class="fa-regular fa-clock"></i> ${focusMin} min</span>` : ""
+        ].join("");
+        const subHTML = subs.length ? `<div class="subtask-list">${subs.map(x => `
+          <label class="subtask-item ${x.done ? "done" : ""}"><input type="checkbox" data-sub="${escapeHTML(t.id)}" data-sub-id="${escapeHTML(x.id)}" ${x.done ? "checked" : ""}><span>${escapeHTML(x.text)}</span></label>`).join("")}</div>` : "";
         return `
       <div class="task-row fade-in ${overdue ? "is-overdue" : ""}">
         <input class="task-check" type="checkbox" data-complete="${escapeHTML(t.id)}" ${t.completed ? "checked" : ""} aria-label="Mark task complete">
         <div class="task-main"><div class="task-title ${t.completed ? "done" : ""}">${escapeHTML(t.title)}</div>
-          <div class="task-meta">${escapeHTML(t.category || "General")} ${dueText}</div></div>
+          <div class="task-meta">${escapeHTML(t.category || "General")} ${dueText}${chips}</div>${subHTML}</div>
         <span class="priority priority-${pri}">${pri.toUpperCase()}</span>
         <button class="icon-button" data-edit="${escapeHTML(t.id)}" aria-label="Edit task"><i class="fa-solid fa-pen"></i></button>
         <button class="icon-button" data-delete="${escapeHTML(t.id)}" aria-label="Delete task"><i class="fa-solid fa-trash"></i></button>
@@ -84,22 +102,41 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       taskId.value = task.id; title.value = task.title; category.value = task.category;
       priority.value = task.priority; due.value = task.due || "";
+      recur.value = task.recur || "none";
+      subsEl.value = (task.subtasks || []).map(x => x.text).join("\n");
       document.querySelector("#taskModalTitle").textContent = "Edit task";
       modal.show();
     }
   });
 
   list.addEventListener("change", e => {
-    const id = e.target.dataset.complete; if (!id) return;
     const tasks = TV_STORE.tasks();
-    const task = tasks.find(t => t.id === id);
-    if (task) {
-      task.completed = e.target.checked;
-      task.completedAt = task.completed ? new Date().toISOString() : null;
-      TV_STORE.saveTasks(tasks); render();
+    if (e.target.dataset.sub) {
+      const task = tasks.find(t => t.id === e.target.dataset.sub);
+      const sub = task?.subtasks?.find(x => x.id === e.target.dataset.subId);
+      if (sub) { sub.done = e.target.checked; TV_STORE.saveTasks(tasks); render(); }
+      return;
     }
+    const id = e.target.dataset.complete; if (!id) return;
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.completed = e.target.checked;
+    task.completedAt = task.completed ? new Date().toISOString() : null;
+    let msg = "";
+    // Repeating task: when completed, create the next occurrence (once per task)
+    if (task.completed && task.recur && task.recur !== "none" && !task.spawnedNext) {
+      task.spawnedNext = true;
+      const nextDue = TV_DATE.next(task.due, task.recur);
+      tasks.unshift({
+        id: crypto.randomUUID(), title: task.title, category: task.category, priority: task.priority,
+        due: nextDue, recur: task.recur, completed: false, completedAt: null, createdAt: new Date().toISOString(),
+        subtasks: (task.subtasks || []).map(x => ({ id: crypto.randomUUID(), text: x.text, done: false }))
+      });
+      msg = `Next ${task.recur} task created for ${nextDue}`;
+    }
+    TV_STORE.saveTasks(tasks); render();
+    if (msg) TV_UI.toast(msg);
   });
-
   form.addEventListener("submit", e => {
     e.preventDefault();
     const text = title.value.trim();
@@ -108,7 +145,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const existing = tasks.find(t => t.id === taskId.value);
     const record = {
       id: taskId.value || crypto.randomUUID(), title: text, category: category.value, priority: priority.value, due: due.value,
+      recur: recur.value, subtasks: parseSubtasks(subsEl.value, existing?.subtasks || []),
       completed: existing?.completed || false, completedAt: existing?.completedAt || null,
+      spawnedNext: existing?.spawnedNext || false,
       createdAt: existing?.createdAt || new Date().toISOString()
     };
     if (existing) Object.assign(existing, record); else tasks.unshift(record);
@@ -123,9 +162,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector("#taskModalTitle").textContent = "Add task";
     modal.show();
   }));
+  if (location.hash === "#new") { history.replaceState(null, "", location.pathname); document.querySelector("[data-open-task-modal]").click(); }
   document.querySelector("#taskModal").addEventListener("shown.bs.modal", () => title.focus());
 
-  /* Backup / restore */
+  /* ---- Backup / restore ---- */
   document.querySelector("[data-export]")?.addEventListener("click", () => {
     const blob = new Blob([TV_STORE.exportData()], { type: "application/json" });
     const a = document.createElement("a");
