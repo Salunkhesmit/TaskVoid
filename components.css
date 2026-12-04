@@ -79,3 +79,10 @@
 .task-meta .overdue{color:var(--danger);font-weight:600}
 .task-meta .due-today{color:var(--warning);font-weight:600}
 .task-row.is-overdue{border-left:2px solid var(--danger)}
+
+/* ---- Subtasks / extras (v1.2) ---- */
+.subtask-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.subtask-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)}
+.subtask-item input{accent-color:var(--accent)}
+.subtask-item.done span{text-decoration:line-through;color:var(--text-dim)}
+.task-meta .chip{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-left:6px}
