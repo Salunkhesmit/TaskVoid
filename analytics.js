@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.querySelector("[data-analytics-pending]").textContent=tasks.length-done;
  document.querySelector("[data-analytics-sessions]").textContent=sessions.length;
  const mins=sessions.reduce((sum,s)=>sum+(Number(s.minutes)||0),0);document.querySelector("[data-analytics-minutes]").textContent=mins;
+ const st=document.querySelector("[data-analytics-streak]");if(st)st.textContent=TV_STATS.streak();
  const ctx=document.querySelector("#productivityChart");
  if(ctx&&window.Chart){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(TV_DATE.key(d));}
   const values=days.map(day=>sessions.filter(s=>TV_DATE.key(new Date(s.date))===day).reduce((sum,s)=>sum+s.minutes,0));
