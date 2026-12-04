@@ -102,6 +102,7 @@
             <div class="focus-orb"><i class="fa-solid fa-hourglass-half"></i></div>
             <div class="focus-minutes" data-dash-minutes>0 min</div>
             <p class="subtitle mt-2" style="font-size:12px">Total focus time</p>
+            <p class="subtitle" style="font-size:12px"><i class="fa-solid fa-fire"></i> <span data-dash-streak>0</span>-day streak</p>
             <a class="btn btn-primary mt-3" href="focus.html">Start a session</a>
           </div>
         </section>
@@ -120,6 +121,7 @@
       document.querySelector('[data-dash-done]').textContent = done;
       document.querySelector('[data-dash-pending]').textContent = tasks.length - done;
       document.querySelector('[data-dash-sessions]').textContent = sessions.length;
+      document.querySelector('[data-dash-streak]').textContent = TV_STATS.streak();
       const p = tasks.length ? Math.round(done / tasks.length * 100) : 0;
       document.querySelector('[data-dash-percent]').textContent = p + '%';
       document.querySelector('[data-dash-progress]').style.width = p + '%';
