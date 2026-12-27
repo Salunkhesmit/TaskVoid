@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let filter = "all";
   const list = document.querySelector("[data-task-list]");
   const form = document.querySelector("#taskForm");
+  document.body.appendChild(document.querySelector("#taskModal"));
   const modal = bootstrap.Modal.getOrCreateInstance(document.querySelector("#taskModal"));
   const taskId = document.querySelector("#taskId");
   const title = document.querySelector("#taskTitle");
